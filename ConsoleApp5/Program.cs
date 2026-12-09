@@ -651,8 +651,52 @@ namespace ConsoleApp2
 
             }
 
+            static void test()
+            {
+                bool changed = false;
+
+                while (true)
+                {
+                    Console.Write("Enter number to edit (0 = done): ");
+                    string field = Console.ReadLine();
+                    if (field == "0") break;
+
+                    int index;
+                    switch (field)
+                    {
+                        case "1": index = 2; break;
+                        case "2": index = 3; break;
+                        case "3": index = 5; break;
+                        default:
+                            UII.ShoWarning("Erorr!!", "Input Invalid");
+                            continue;
+                    }
+
+                    Console.Write("New value: ");
+                    editParts[index] = Console.ReadLine().Replace(",", ";");
+                    changed = true;
+                }
+
+                if (changed)
+                {
+                    string requestLine = string.Join(",", editParts) + "," + requestId + ",Pending";
+
+                    string[] existing = File.Exists("Pending.txt")
+                        ? File.ReadAllLines("Pending.txt").Where(l => !string.IsNullOrWhiteSpace(l)).ToArray()
+                        : new string[0];
+                    File.WriteAllLines("Pending.txt", existing.Concat(new[] { requestLine }));
+
+                    LoadUi.Mail("Request " + requestId + " submitted");
+                    Console.ReadKey();
+                }
+                return;
+            }
+
             static void edithouseinfo()
             {
+
+
+
                 Console.Write("Enter number to edit: ");
                 string field = Console.ReadLine();
                 Console.Write("");
