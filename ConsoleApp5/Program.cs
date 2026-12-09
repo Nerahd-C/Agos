@@ -14,7 +14,7 @@ using System.Threading.Tasks;
 
 namespace ConsoleApp2
 {
-    
+
     class Info
     {
         static public string currentuser;
@@ -1362,18 +1362,51 @@ namespace ConsoleApp2
                     else if (choice == "2")
                     {
                         Console.Clear();
-                        // waterRequest();
+                         waterRequest();
                     }
                     else if (choice == "0")
                     {
                         Console.Clear();
-                        again = true;   // leaves the loop and returns to the previous menu
+                        again = true;  
                     }
                     else
                     {
                         UII.ShoWarning("Invalid Input", "Please choose 1, 2 or 0");
                     }
                 }
+            }
+            public static void waterRequest()
+            {
+                string requestId = accountmanager.CreateId("RequestCount.txt", "R");
+               string[] lines =  File.ReadAllLines("HouseholdInfo.txt");
+                foreach(string line in lines)
+                {
+                    string[] parts = line.Split(',');
+                    if (parts.Length < 7) continue;
+                    if (currentuser != parts[1]) continue;
+
+                    string requestLine = string.Join(",",
+                        requestId, parts[0], parts[1],
+                        parts[2], parts[3], parts[4], parts[5], parts[6],
+                        parts[2], parts[3], parts[4], parts[5], parts[6],
+                        "Pending");
+                    if (parts[4] == "Claimed")
+                    {
+                        UII.ShoWarning("Request Denied", "Your household is already claimed. You cannot submit a new request.");
+                        Console.ReadKey();
+                        return;
+                    }
+                    List<string> existing = File.Exists("Pending.txt")
+                        ? File.ReadAllLines("Pending.txt").Where(l => !string.IsNullOrWhiteSpace(l)).ToList()
+                        : new List<string>();
+                    existing.Add(requestLine);
+                    File.WriteAllLines("Pending.txt", existing);
+                    Console.Clear();
+                    LoadUi.Mail("Request " + requestId + " submitted");
+                    Console.ReadKey();
+                    return;
+                }
+
             }
             public static void editHouseholdRequest()
             {
