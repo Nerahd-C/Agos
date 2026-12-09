@@ -373,7 +373,7 @@ namespace ConsoleApp2
                     else if (choice == "5")
                     {
                         Console.Clear();
-                        //viewPendingRequest();
+                        viewPendingRequest.viewpendrequests();
                     }
                     else if (choice == "6")
                     {
@@ -404,7 +404,13 @@ namespace ConsoleApp2
 
             }
         }
-
+        class viewPendingRequest
+        {
+            public static void viewpendrequests()
+            {
+                pendrequest.viewPendingRequests();
+            }
+        }
         class RegisterHouseholdInfo
         {
             static private string houseID;
@@ -957,7 +963,7 @@ namespace ConsoleApp2
                     else if (choice == "3")
                     {
                         Console.Clear();
-                        viewPendingRequests();
+                        pendrequest.viewPendingRequests();
                     }
                     else if (choice == "0")
                     {
@@ -975,6 +981,10 @@ namespace ConsoleApp2
                 }
             }
 
+           
+        }
+        class pendrequest
+        {
             public static void viewPendingRequests()
             {
                 var requests = File.ReadAllLines("Pending.txt")
@@ -1004,7 +1014,12 @@ namespace ConsoleApp2
 
                 Console.Write(pad + "Enter Request ID to open (0 = back): ");
                 string id = Console.ReadLine();
-                if (id == "0") return;
+                if (id == "0")
+                {
+                    Console.Clear();
+                    return;
+                }
+
 
                 var req = requests.FirstOrDefault(p => p[7].Equals(id, StringComparison.OrdinalIgnoreCase));
                 if (req == null)
@@ -1065,7 +1080,6 @@ namespace ConsoleApp2
                 }
             }
         }
-
         class Customer : Info
         {
 
