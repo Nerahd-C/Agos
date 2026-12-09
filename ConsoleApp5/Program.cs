@@ -755,10 +755,7 @@ namespace ConsoleApp2
                         File.WriteAllLines("HouseholdInfo.txt", lines);
                     }
 
-                    string[] ids = File.ReadAllLines("HouseID.txt")
-                                       .Where(l => l.Split(',')[0] != houseID)
-                                       .ToArray();
-                    File.WriteAllLines("HouseID.txt", ids);
+                   
 
                     Console.WriteLine("Household deleted.");
                     Console.ReadKey();
