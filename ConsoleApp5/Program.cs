@@ -11,10 +11,10 @@ using System.Security.Policy;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
-//sakadung
+
 namespace ConsoleApp2
 {
-    //jimboy
+    
     class Info
     {
         static public string currentuser;
