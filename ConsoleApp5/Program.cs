@@ -373,7 +373,7 @@ namespace ConsoleApp2
                     else if (choice == "5")
                     {
                         Console.Clear();
-                        viewPendingRequest.viewpendrequests();
+                        viewRequest.viewreq();
                     }
                     else if (choice == "6")
                     {
@@ -404,11 +404,89 @@ namespace ConsoleApp2
 
             }
         }
-        class viewPendingRequest
+        class viewRequest
         {
-            public static void viewpendrequests()
+            public static void viewreq()
             {
-                pendrequest.viewPendingRequests();
+                Console.WriteLine("Choose what type of request to view:");
+                Console.WriteLine("[1] Pending Requests");
+                Console.WriteLine("[2] Approved Requests");
+                Console.WriteLine("[3] Declined Requests");
+                Console.Write("Enter your choice: ");
+                string choice = Console.ReadLine();
+                if (choice == "1")
+                {
+                    pendrequest.viewPendingRequests();
+                }
+                else if (choice == "2")
+                {
+                    Approvedreq.viewapproved();
+                }
+                else if (choice == "3")
+                {
+                    Declinedreq.viewdeclined();
+                }
+            }
+        }
+        class Approvedreq
+        {
+            public static void viewapproved()
+            {
+                ViewRequests("Approved.txt", "APPROVED REQUESTS");
+            }
+
+            public static void ViewRequests(string file, string title)
+            {
+                var requests = File.ReadAllLines(file)
+                    .Where(l => !string.IsNullOrWhiteSpace(l))
+                    .Select(l => l.Split(','))
+                    .Where(p => p.Length >= 14)
+                    .ToList();
+
+                int uiWidth = 69;
+                int leftPad = Math.Max(0, (Console.WindowWidth - uiWidth) / 2);
+                string pad = new string(' ', leftPad);
+
+                Console.Clear();
+                Console.WriteLine(pad + "===========================================================================");
+                Console.WriteLine(pad + "                            " + title);
+                Console.WriteLine(pad + "===========================================================================");
+                Console.WriteLine(pad + "  Request ID   House ID   User ID");
+                bool any = false;
+                foreach (var p in requests)
+                {
+                    any = true;
+                    Console.WriteLine(pad + "  " + p[0].PadRight(13) + p[1].PadRight(11) + p[2]);
+                }
+                if (!any) Console.WriteLine(pad + "  (no requests)");
+                Console.WriteLine(pad + "===========================================================================");
+
+                Console.Write(pad + "Enter Request ID to open (0 = back): ");
+                string id = Console.ReadLine();
+                if (id == "0")
+                {
+                    Console.Clear();
+                    return;
+                }
+
+                var req = requests.FirstOrDefault(p => p[0].Equals(id, StringComparison.OrdinalIgnoreCase));
+                if (req == null)
+                {
+                    UII.ShoWarning("Not Found", "No request with ID " + id);
+                    return;
+                }
+
+                pendrequest.ShowRequest(req);
+                Console.Write(pad + "Press any key to go back...");
+                Console.ReadKey();
+                Console.Clear();
+            }
+        }
+        class Declinedreq
+        {
+            public static void viewdeclined()
+            {
+                Approvedreq.ViewRequests("Denied.txt", "DECLINED REQUESTS");
             }
         }
         class RegisterHouseholdInfo
@@ -982,7 +1060,7 @@ namespace ConsoleApp2
                 var requests = File.ReadAllLines("Pending.txt")
                     .Where(l => !string.IsNullOrWhiteSpace(l))
                     .Select(l => l.Split(','))
-                    .Where(p => p.Length >= 9)
+                    .Where(p => p.Length >= 14 && p[13] == "Pending")
                     .ToList();
 
                 int uiWidth = 69;
@@ -993,13 +1071,12 @@ namespace ConsoleApp2
                 Console.WriteLine(pad + "===========================================================================");
                 Console.WriteLine(pad + "                            PENDING REQUESTS                             ");
                 Console.WriteLine(pad + "===========================================================================");
-                Console.WriteLine(pad + "  Request ID   House ID   User ID   Status");
+                Console.WriteLine(pad + "  Request ID   House ID   User ID");
                 bool any = false;
                 foreach (var p in requests)
                 {
-                    if (p[8] != "Pending") continue;
                     any = true;
-                    Console.WriteLine(pad + "  " + p[7].PadRight(13) + p[0].PadRight(11) + p[1].PadRight(10) + p[8]);
+                    Console.WriteLine(pad + "  " + p[0].PadRight(13) + p[1].PadRight(11) + p[2]);
                 }
                 if (!any) Console.WriteLine(pad + "  (no pending requests)");
                 Console.WriteLine(pad + "===========================================================================");
@@ -1012,45 +1089,51 @@ namespace ConsoleApp2
                     return;
                 }
 
-
-                var req = requests.FirstOrDefault(p => p[7].Equals(id, StringComparison.OrdinalIgnoreCase));
+                var req = requests.FirstOrDefault(p => p[0].Equals(id, StringComparison.OrdinalIgnoreCase));
                 if (req == null)
                 {
                     UII.ShoWarning("Not Found", "No request with ID " + id);
                     return;
                 }
 
-                Console.Clear();
-                Console.WriteLine(pad + "===========================================================================");
-                Console.WriteLine(pad + "                             Request " + req[7]);
-                Console.WriteLine(pad + "===========================================================================");
-                Console.WriteLine(pad + "House ID: " + req[0].PadRight(50) + "|");
-                Console.WriteLine(pad + "User ID: " + req[1].PadRight(50) + "|");
-                Console.WriteLine(pad + "Current Owner: " + req[2].PadRight(50) + "|");
-                Console.WriteLine(pad + "Address: " + req[3].PadRight(50) + "|");
-                Console.WriteLine(pad + "Status: " + req[4].PadRight(50) + "|");
-                Console.WriteLine(pad + "Member Count: " + req[5].PadRight(50) + "|");
-                Console.WriteLine(pad + "Container ID: " + req[6].PadRight(50) + "|");
-                Console.WriteLine(pad + "===========================================================================");
-                Console.WriteLine(pad + "Request Status: " + req[8]);
-                Console.Write(pad + "[A]pprove   [D]eny   [B]ack: ");
-                string choice = Console.ReadLine();
+                ShowRequest(req);
+                Console.Write(pad + "[E]dit new values   [A]pprove   [D]eny   [B]ack: ");
+                string choice = Console.ReadLine().ToUpper();
+
+                if (choice == "E")
+                {
+                    while (true)
+                    {
+                        Console.Write("Enter number to edit (0 = done): ");
+                        string field = Console.ReadLine();
+                        if (field == "0") break;
+
+                        int index;
+                        switch (field)
+                        {
+                            case "1": index = 8; break;
+                            case "2": index = 9; break;
+                            case "3": index = 10; break;
+                            case "4": index = 11; break;
+                            case "5": index = 12; break;
+                            default:
+                                UII.ShoWarning("Erorr!!", "Input Invalid");
+                                continue;
+                        }
+
+                        Console.Write("New value: ");
+                        req[index] = Console.ReadLine().Replace(",", ";");
+                    }
+                    UpdateRequest(req);
+                    ShowRequest(req);
+                    Console.Write(pad + "[A]pprove   [D]eny   [B]ack: ");
+                    choice = Console.ReadLine().ToUpper();
+                }
 
                 if (choice == "A" || choice == "D")
                 {
-                    string newStatus = (choice == "A") ? "Approved" : "Denied";
-
-                    string[] lines = File.ReadAllLines("Pending.txt");
-                    for (int i = 0; i < lines.Length; i++)
-                    {
-                        string[] p = lines[i].Split(',');
-                        if (p.Length >= 9 && p[7].Equals(req[7], StringComparison.OrdinalIgnoreCase))
-                        {
-                            p[8] = newStatus;
-                            lines[i] = string.Join(",", p);
-                        }
-                    }
-                    File.WriteAllLines("Pending.txt", lines);
+                    req[13] = (choice == "A") ? "Approved" : "Denied";
+                    UpdateRequest(req);
 
                     if (choice == "A")
                     {
@@ -1058,18 +1141,83 @@ namespace ConsoleApp2
                         for (int i = 0; i < hh.Length; i++)
                         {
                             string[] hp = hh[i].Split(',');
-                            if (hp.Length >= 7 && hp[0] == req[0])
+                            if (hp.Length >= 7 && hp[0] == req[1])
                             {
-                                hh[i] = string.Join(",", req[0], req[1], req[2], req[3], req[4], req[5], req[6]);
+                                hh[i] = string.Join(",", req[1], req[2], req[8], req[9], req[10], req[11], req[12]);
                                 break;
                             }
                         }
                         File.WriteAllLines("HouseholdInfo.txt", hh);
+                        AppendLine("Approved.txt", string.Join(",", req));
+                    }
+                    else
+                    {
+                        AppendLine("Denied.txt", string.Join(",", req));
                     }
 
-                    LoadUi.Mail("Request " + req[7] + " " + newStatus);
+                    Console.Clear();
+                    LoadUi.Mail(pad + "Request " + req[0] + " " + req[13]);
                     Console.ReadKey();
                 }
+                else
+                {
+                    Console.Clear();
+                }
+            }
+
+            static void UpdateRequest(string[] req)
+            {
+                string[] lines = File.ReadAllLines("Pending.txt");
+                for (int i = 0; i < lines.Length; i++)
+                {
+                    string[] p = lines[i].Split(',');
+                    if (p.Length >= 14 && p[0].Equals(req[0], StringComparison.OrdinalIgnoreCase))
+                    {
+                        lines[i] = string.Join(",", req);
+                    }
+                }
+                File.WriteAllLines("Pending.txt", lines);
+            }
+
+            static void AppendLine(string file, string line)
+            {
+                List<string> list = File.Exists(file)
+                    ? File.ReadAllLines(file).Where(l => !string.IsNullOrWhiteSpace(l)).ToList()
+                    : new List<string>();
+                list.Add(line);
+                File.WriteAllLines(file, list);
+            }
+
+            public static void ShowRequest(string[] r)
+            {
+                int uiWidth = 69;
+                int leftPad = Math.Max(0, (Console.WindowWidth - uiWidth) / 2);
+                string pad = new string(' ', leftPad);
+
+                string Cut(string s, int w)
+                {
+                    if (s == null) s = "";
+                    return s.Length > w ? s.Substring(0, w - 3) + "..." : s.PadRight(w);
+                }
+
+                void Row(string label, string before, string after)
+                {
+                    Console.WriteLine(pad + label.PadRight(15) + Cut(before, 30) + Cut(after, 30));
+                }
+
+                Console.Clear();
+                Console.WriteLine(pad + "===========================================================================");
+                Console.WriteLine(pad + "                Request " + r[0] + "  (" + r[13] + ")");
+                Console.WriteLine(pad + "===========================================================================");
+                Console.WriteLine(pad + new string(' ', 15) + "BEFORE".PadRight(30) + "AFTER");
+                Console.WriteLine(pad + "===========================================================================");
+                Row("Owner:", r[3], "|" + r[8]);
+                Row("Address:", r[4], "|" + r[9]);
+                Row("Status:", r[5], "|" + r[10]);
+                Row("Member Count:", r[6], "|" + r[11]);
+                Row("Container ID:", r[7], "|" + r[12]);
+                Console.WriteLine(pad + "===========================================================================");
+                Console.WriteLine(pad + "House ID: " + r[1] + "    User ID: " + r[2]);
             }
         }
         class Customer : Info
@@ -1126,6 +1274,7 @@ namespace ConsoleApp2
                     {
                         again = true;
                         Info.currentuser = " ";
+                        Console.Clear();
                         loadingscreen.logout();
                         Console.Clear();
                         format.form();
@@ -1157,13 +1306,13 @@ namespace ConsoleApp2
                         Console.WriteLine(pad + "===========================================================================");
                         Console.WriteLine(pad + "                            Household Information                         ");
                         Console.WriteLine(pad + "===========================================================================");
-                        Console.WriteLine(pad + "House ID: " + parts[0].PadRight(50) + "|");
-                        Console.WriteLine(pad + "User ID: " + parts[1].PadRight(50) + "|");
-                        Console.WriteLine(pad + "[1].Current Owner: " + parts[2].PadRight(50) + "|");
-                        Console.WriteLine(pad + "[2].Address: " + parts[3].PadRight(50) + "|");
-                        Console.WriteLine(pad + "Status: " + parts[4].PadRight(50) + "|");
-                        Console.WriteLine(pad + "[3].Member Count: " + parts[5].PadRight(50) + "|");
-                        Console.WriteLine(pad + "Container ID: " + parts[6].PadRight(50) + "|");
+                        Console.WriteLine(pad + "|House ID: " + parts[0].PadRight(75) + "|");
+                        Console.WriteLine(pad + "|User ID: " + parts[1].PadRight(75) + "|");
+                        Console.WriteLine(pad + "|[1].Current Owner: " + parts[2].PadRight(75) + "|");
+                        Console.WriteLine(pad + "|[2].Address: " + parts[3].PadRight(75) + "|");
+                        Console.WriteLine(pad + "|Status: " + parts[4].PadRight(75) + "|");
+                        Console.WriteLine(pad + "|[3].Member Count: " + parts[5].PadRight(75) + "|");
+                        Console.WriteLine(pad + "|Container ID: " + parts[6].PadRight(75) + "|");
                         Console.WriteLine(pad + "===========================================================================");
                         Console.WriteLine("Press any key to go back");
                         Console.ReadKey();
@@ -1231,9 +1380,10 @@ namespace ConsoleApp2
                 Console.Clear();
                 string[] lines = File.ReadAllLines("HouseholdInfo.txt");
                 bool found = false;
-
+                bool loop = false;
                 foreach (string line in lines)
                 {
+
                     string[] parts = line.Split(',');
                     if (parts.Length < 7) continue;
                     if (currentuser != parts[1]) continue;
@@ -1270,6 +1420,7 @@ namespace ConsoleApp2
                                 {
                                     Console.Write("Enter number to edit (0 = done): ");
                                     string field = Console.ReadLine();
+                                    if (field == "B") return;
                                     if (field == "0") break;
 
                                     int index;
@@ -1290,13 +1441,17 @@ namespace ConsoleApp2
 
                                 if (changed)
                                 {
-                                    string requestLine = string.Join(",", editParts) + "," + requestId + ",Pending";
+                                    string requestLine = string.Join(",",
+                                        requestId, parts[0], parts[1],
+                                        parts[2], parts[3], parts[4], parts[5], parts[6],
+                                        editParts[2], editParts[3], editParts[4], editParts[5], editParts[6],
+                                        "Pending");
 
                                     string[] existing = File.Exists("Pending.txt")
                                         ? File.ReadAllLines("Pending.txt").Where(l => !string.IsNullOrWhiteSpace(l)).ToArray()
                                         : new string[0];
                                     File.WriteAllLines("Pending.txt", existing.Concat(new[] { requestLine }));
-
+                                    Console.Clear();
                                     LoadUi.Mail("Request " + requestId + " submitted");
                                     Console.ReadKey();
                                 }
@@ -1309,11 +1464,16 @@ namespace ConsoleApp2
                         case "B":
                             return;
                     }
+                    
+                    if (!found)
+                        Console.Clear();
+                    UII.ShoWarning("No Household", "No household record found for your account.");
+                    loop = true;
+                    Console.ReadKey();
                     return;
                 }
+                    
 
-                if (!found)
-                    UII.ShoWarning("No Household", "No household record found for your account.");
             }
         }
 
