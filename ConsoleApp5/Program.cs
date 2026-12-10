@@ -1279,7 +1279,7 @@ namespace ConsoleApp2
                     {
                         Console.Clear();
                         editHouseholdRequest();
-                       // viewhousedetails();
+                        // viewhousedetails();
                         Console.Clear();
                     }
                     else if (choice == "2")
@@ -1592,4 +1592,6 @@ namespace ConsoleApp2
         }
 
     }
-}//
+}
+
+
