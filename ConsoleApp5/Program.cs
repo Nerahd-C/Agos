@@ -27,13 +27,15 @@ namespace ConsoleApp2
     {
         public static void form()
         {
-
+            int uiWidth = 69;
+            int leftPad = Math.Max(0, (Console.WindowWidth - uiWidth) / 2);
+            string pad = new string(' ', leftPad);
             bool again = false;
             while (!again)
             {
                 Console.WriteLine("======================================================");
                 Console.WriteLine("    _                   ____                         \r\n   / \\   __ _  ___  ___| __ )  __ _ _   _  __ _ _ __  \r\n  / _ \\ / _` |/ _ \\/ __|  _ \\ / _` | | | |/ _` | '_ \\ \r\n / ___ \\ (_| | (_) \\__ \\ |_) | (_| | |_| | (_| | | | |\r\n/_/   \\_\\__, |\\___/|___/____/ \\__,_|\\__, |\\__,_|_| |_|\r\n        |___/                       |___/");
-
+                
 
                 Console.WriteLine("======================================================");
                 Console.WriteLine("                   [1]Login");
@@ -408,11 +410,40 @@ namespace ConsoleApp2
         {
             public static void viewreq()
             {
-                Console.WriteLine("Choose what type of request to view:");
-                Console.WriteLine("[1] Pending Requests");
-                Console.WriteLine("[2] Approved Requests");
-                Console.WriteLine("[3] Declined Requests");
-                Console.Write("Enter your choice: ");
+                int boxWidth = 54;
+                int leftPad = Math.Max(0, (Console.WindowWidth - boxWidth) / 2);
+                string pad = new string(' ', leftPad);
+                string border = "+" + new string('=', boxWidth - 2) + "+";
+                string divider = "+" + new string('-', boxWidth - 2) + "+";
+
+                void Row(string text = "")
+                {
+                    int inner = boxWidth - 4; // room between "| " and " |"
+                    Console.WriteLine(pad + "| " + text.PadRight(inner) + " |");
+                }
+
+                string[] logo =
+                {
+    @" ____                            _       ",
+    @"|  _ \ ___  __ _ _   _  ___  ___| |_ ___ ",
+    @"| |_) / _ \/ _` | | | |/ _ \/ __| __/ __|",
+    @"|  _ <  __/ (_| | |_| |  __/\__ \ |_\__ \",
+    @"|_| \_\___|\__, |\__,_|\___||___/\__|___/",
+    @"              |_|                        "
+};
+
+                Console.WriteLine(pad + border);
+                foreach (string line in logo)
+                    Row("    " + line.TrimEnd());   // 4-space indent centers the 41-wide logo
+                Console.WriteLine(pad + divider);
+                Row("      Choose what type of request to view:");
+                Row();
+                Row("          [1] Pending Requests");
+                Row("          [2] Approved Requests");
+                Row("          [3] Declined Requests");
+                Console.WriteLine(pad + border);
+                Console.Write(pad + "Enter your choice: ");
+
                 string choice = Console.ReadLine();
                 if (choice == "1")
                 {
