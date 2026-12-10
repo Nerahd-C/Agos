@@ -340,8 +340,8 @@ namespace ConsoleApp2
                     Console.WriteLine(pad + @"╠════════════════════╦════════════════════════════════════════════════════╣");
                     Console.WriteLine(pad + @"║       _____        ║          [ 1 ]  > Create Account                   ║");
                     Console.WriteLine(pad + @"║      /  _  \       ║          [ 2 ]  > Remove Account                   ║");
-                    Console.WriteLine(pad + @"║     |  | |  |      ║          [ 3 ]  > Search HouseID                   ║");
-                    Console.WriteLine(pad + @"║   .-+--+-+--+-.    ║          [ 4 ]  > Register Household Info          ║");
+                    Console.WriteLine(pad + @"║     |  | |  |      ║          [ 3 ]  > Register Household Info          ║");
+                    Console.WriteLine(pad + @"║   .-+--+-+--+-.    ║          [ 4 ]  > Search HouseID                   ║");
                     Console.WriteLine(pad + @"║   |           |    ║          [ 5 ]  > View Requests                    ║");
                     Console.WriteLine(pad + @"║   |     |     |    ║          [ 6 ]  > View Records                     ║");
                     Console.WriteLine(pad + @"║   '-----------'    ║          [ 7 ]  > Delivery                         ║");
@@ -363,12 +363,13 @@ namespace ConsoleApp2
                     else if (choice == "3")
                     {
                         Console.Clear();
-                        houseid.searchHouseID();
+                        RegisterHouseholdInfo.Regishouseinfo();
                     }
                     else if (choice == "4")
                     {
                         Console.Clear();
-                        RegisterHouseholdInfo.Regishouseinfo();
+                        houseid.searchHouseID();
+                        
                     }
                     else if (choice == "5")
                     {
@@ -495,7 +496,7 @@ namespace ConsoleApp2
             static private string userID;
             static private string currentOwner;
             static private string address;
-            static private string status;
+            static private string waterStatus;
             static private string memberCount;
             static private string containerID;
             public static string registerHouseID()
@@ -510,7 +511,7 @@ namespace ConsoleApp2
                           .Where(l => !string.IsNullOrWhiteSpace(l)).ToList()
                     : new List<string>();
                 ids.Add(housecount + ",");
-                File.WriteAllLines(housefile, ids);
+                File.WriteAllLines(housefile, ids); 
 
                 Console.Clear();
                 LoadUi.loadUI("House ID registered successfully! \nYour House ID is: " + housecount);
@@ -612,8 +613,8 @@ namespace ConsoleApp2
                     currentOwner = Console.ReadLine();
                     Console.Write("Address: ");
                     address = Console.ReadLine();
-                    Console.Write("Status: ");
-                    status = Console.ReadLine();
+                    Console.Write("Water Status: ");
+                    waterStatus = Console.ReadLine();
                     Console.Write("Member count: ");
                     memberCount = Console.ReadLine();
                     containerID = accountmanager.CreateId("ContainerID.txt", "L");
@@ -631,6 +632,8 @@ namespace ConsoleApp2
                         Console.Clear();
                         LoadUi.loadUI("Household Information not saved.");
                         again = false;
+                        Console.Clear();
+                        break;
                     }
                 }
             }
@@ -644,7 +647,7 @@ namespace ConsoleApp2
                     ? File.ReadAllLines("HouseholdInfo.txt")
                           .Where(l => !string.IsNullOrWhiteSpace(l)).ToList()
                     : new List<string>();
-                lines.Add(houseID + "," + userID + "," + currentOwner + "," + address + "," + status + "," + memberCount + "," + containerID);
+                lines.Add(houseID + "," + userID + "," + currentOwner + "," + address + "," + waterStatus + "," + memberCount + "," + containerID);
                 File.WriteAllLines("HouseholdInfo.txt", lines);
 
                 LoadUi.loadUI("Household Information registered successfully!");
@@ -663,7 +666,7 @@ namespace ConsoleApp2
                 Console.WriteLine(pad + "User ID: " + userID.PadRight(50) + "|");
                 Console.WriteLine(pad + "Current Owner: " + currentOwner.PadRight(50) + "|");
                 Console.WriteLine(pad + "Address: " + address.PadRight(50) + "|");
-                Console.WriteLine(pad + "Status: " + status.PadRight(50) + "|");
+                Console.WriteLine(pad + "Water Status: " + waterStatus.PadRight(50) + "|");
                 Console.WriteLine(pad + "Member Count: " + memberCount.PadRight(50) + "|");
                 Console.WriteLine(pad + "Container ID: " + containerID.PadRight(50) + "|");
                 Console.WriteLine(pad + "===========================================================================");
@@ -698,7 +701,7 @@ namespace ConsoleApp2
                         Console.WriteLine(pad + "|" + (" User ID: " + parts[1]).PadRight(75) + "|");
                         Console.WriteLine(pad + "|" + (" [1]Current Owner: " + parts[2]).PadRight(75) + "|");
                         Console.WriteLine(pad + "|" + (" [2]Address: " + parts[3]).PadRight(75) + "|");
-                        Console.WriteLine(pad + "|" + (" [3]Status: " + parts[4]).PadRight(75) + "|");
+                        Console.WriteLine(pad + "|" + (" [3]Water Status: " + parts[4]).PadRight(75) + "|");
                         Console.WriteLine(pad + "|" + (" [4]Member Count: " + parts[5]).PadRight(75) + "|");
                         Console.WriteLine(pad + "|" + (" Container ID: " + parts[6]).PadRight(75) + "|");
                         Console.WriteLine(pad + "|===========================================================================|");
@@ -769,7 +772,7 @@ namespace ConsoleApp2
                     Console.WriteLine(pad + "|" + (" User ID: " + parts1[1]).PadRight(75) + "|");
                     Console.WriteLine(pad + "|" + (" [1]Current Owner: " + parts1[2]).PadRight(75) + "|");
                     Console.WriteLine(pad + "|" + (" [2]Address: " + parts1[3]).PadRight(75) + "|");
-                    Console.WriteLine(pad + "|" + (" [3]Status: " + parts1[4]).PadRight(75) + "|");
+                    Console.WriteLine(pad + "|" + (" [3]Water Status: " + parts1[4]).PadRight(75) + "|");
                     Console.WriteLine(pad + "|" + (" [4]Member Count: " + parts1[5]).PadRight(75) + "|");
                     Console.WriteLine(pad + "|" + (" Container ID: " + parts1[6]).PadRight(75) + "|");
                     Console.WriteLine(pad + "|===========================================================================|");
