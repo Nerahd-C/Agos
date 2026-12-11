@@ -386,7 +386,7 @@ namespace ConsoleApp2
                     else if (choice == "7")
                     {
                         Console.Clear();
-                        //
+                        delivery.deliveryMenu();
                     }
                     else if (choice == "0")
                     {
@@ -1056,6 +1056,11 @@ namespace ConsoleApp2
                         Console.Clear();
                         pendrequest.viewPendingRequests();
                     }
+                    else if (choice == "5")
+                    {
+                        Console.Clear();
+                        delivery.deliveryMenu();
+                    }
                     else if (choice == "0")
                     {
                         again = true;
@@ -1241,6 +1246,160 @@ namespace ConsoleApp2
                 Console.WriteLine(pad + "House ID: " + r[1] + "    User ID: " + r[2]);
             }
         }
+        class delivery
+        {
+            public static string GetDeliveryDate(int cap)
+            {
+                DateTime day = DateTime.Today;
+                while (true)
+                {
+                    int count = 0;
+                    if (File.Exists("WaterDelivery.txt"))
+                    {
+                        foreach (string line in File.ReadAllLines("WaterDelivery.txt"))
+                        {
+                            if (string.IsNullOrWhiteSpace(line)) continue;
+                            string[] p = line.Split(',');
+                            if (p.Length >= 10 && p[8] == day.ToString("yyyy-MM-dd")) count++;
+                        }
+                    }
+                    if (count < cap) return day.ToString("yyyy-MM-dd");
+                    day = day.AddDays(1);
+                }
+            }
+
+            public static void deliveryMenu()
+            {
+                bool back = false;
+                while (!back)
+                {
+                    int uiWidth = 69;
+                    int leftPad = Math.Max(0, (Console.WindowWidth - uiWidth) / 2);
+                    string pad = new string(' ', leftPad);
+
+                    Console.Clear();
+                    Console.WriteLine(pad + "===========================================================================");
+                    Console.WriteLine(pad + "                              DELIVERY MENU                                ");
+                    Console.WriteLine(pad + "===========================================================================");
+                    Console.WriteLine(pad + "  [1] View Pending Water Requests");
+                    Console.WriteLine(pad + "  [0] Back");
+                    Console.WriteLine(pad + "===========================================================================");
+                    Console.Write(pad + "Enter your choice: ");
+                    string choice = Console.ReadLine();
+
+                    if (choice == "1")
+                    {
+                        viewDeliveries();
+                    }
+                    else if (choice == "0")
+                    {
+                        back = true;
+                    }
+                    else
+                    {
+                        UII.ShoWarning("Invalid Input", "Please choose 1 or 0");
+                    }
+                }
+                Console.Clear();
+            }
+
+            public static void viewDeliveries()
+            {
+                var requests = File.ReadAllLines("WaterDelivery.txt")
+                    .Where(l => !string.IsNullOrWhiteSpace(l))
+                    .Select(l => l.Split(','))
+                    .Where(p => p.Length >= 11 && p[9] == "Pending")
+                    .ToList();
+
+                int uiWidth = 69;
+                int leftPad = Math.Max(0, (Console.WindowWidth - uiWidth) / 2);
+                string pad = new string(' ', leftPad);
+
+                string Cut(string s, int w)
+                {
+                    if (s == null) s = "";
+                    return s.Length > w ? s.Substring(0, w - 3) + "..." : s.PadRight(w);
+                }
+
+                Console.Clear();
+                Console.WriteLine(pad + "===========================================================================");
+                Console.WriteLine(pad + "                         PENDING WATER REQUESTS                          ");
+                Console.WriteLine(pad + "===========================================================================");
+                Console.WriteLine(pad + "  Req ID       House ID   Current Owner       Address");
+                bool any = false;
+                foreach (var p in requests)
+                {
+                    any = true;
+                    Console.WriteLine(pad + "  " + p[0].PadRight(13) + p[1].PadRight(11) + Cut(p[3], 20) + Cut(p[4], 22));
+                }
+                if (!any) Console.WriteLine(pad + "  (no pending water requests)");
+                Console.WriteLine(pad + "===========================================================================");
+
+                Console.Write(pad + "Enter Request ID to open (0 = back): ");
+                string id = Console.ReadLine();
+                if (id == "0")
+                {
+                    Console.Clear();
+                    return;
+                }
+
+                var req = requests.FirstOrDefault(p => p[0].Equals(id, StringComparison.OrdinalIgnoreCase));
+                if (req == null)
+                {
+                    UII.ShoWarning("Not Found", "No request with ID " + id);
+                    return;
+                }
+
+                ShowDelivery(req);
+                Console.Write(pad + "[D]elivered   [B]ack: ");
+                string choice = Console.ReadLine().ToUpper();
+
+                if (choice == "D")
+                {
+                    string[] lines = File.ReadAllLines("WaterDelivery.txt");
+                    for (int i = 0; i < lines.Length; i++)
+                    {
+                        string[] p = lines[i].Split(',');
+                        if (p.Length >= 11 && p[0].Equals(req[0], StringComparison.OrdinalIgnoreCase))
+                        {
+                            p[9] = "Delivered";
+                            lines[i] = string.Join(",", p);
+                        }
+                    }
+                    File.WriteAllLines("WaterDelivery.txt", lines);
+                    Console.Clear();
+                    LoadUi.Mail("Water Request " + req[0] + " Delivered");
+                    Console.ReadKey();
+                }
+                else
+                {
+                    Console.Clear();
+                }
+            }
+
+            public static void ShowDelivery(string[] d)
+            {
+                int uiWidth = 69;
+                int leftPad = Math.Max(0, (Console.WindowWidth - uiWidth) / 2);
+                string pad = new string(' ', leftPad);
+
+                Console.Clear();
+                Console.WriteLine(pad + "===========================================================================");
+                Console.WriteLine(pad + "                  Water Request " + d[0] + "  (" + d[9] + ")");
+                Console.WriteLine(pad + "===========================================================================");
+                Console.WriteLine(pad + "House ID:        " + d[1]);
+                Console.WriteLine(pad + "User ID:         " + d[2]);
+                Console.WriteLine(pad + "Current Owner:   " + d[3]);
+                Console.WriteLine(pad + "Address:         " + d[4]);
+                Console.WriteLine(pad + "Member Count:    " + d[5]);
+                Console.WriteLine(pad + "Water Amount:    " + d[6] + " L");
+                Console.WriteLine(pad + "Schedule ID:     " + d[7]);
+                Console.WriteLine(pad + "Delivery Date:   " + d[8]);
+                Console.WriteLine(pad + "Delivery Status: " + d[9]);
+                Console.WriteLine(pad + "Delivery Info:   " + d[10]);
+                Console.WriteLine(pad + "===========================================================================");
+            }
+        }
         class Customer : Info
         {
 
@@ -1399,36 +1558,57 @@ namespace ConsoleApp2
             }
             public static void waterRequest()
             {
-                string requestId = accountmanager.CreateId("RequestCount.txt", "R");
                 string[] lines = File.ReadAllLines("HouseholdInfo.txt");
                 foreach (string line in lines)
                 {
+                    if (string.IsNullOrWhiteSpace(line)) continue;
                     string[] parts = line.Split(',');
                     if (parts.Length < 7) continue;
                     if (currentuser != parts[1]) continue;
 
-                    string requestLine = string.Join(",",
-                        requestId, parts[0], parts[1],
-                        parts[2], parts[3], parts[4], parts[5], parts[6],
-                        parts[2], parts[3], parts[4], parts[5], parts[6],
-                        "Pending");
-                    if (parts[4] == "Claimed")
+                    // avoid duplicate pending water request for same house
+                    if (File.Exists("WaterDelivery.txt"))
                     {
-                        UII.ShoWarning("Request Denied", "Your household is already claimed. You cannot submit a new request.");
-                        Console.ReadKey();
-                        return;
+                        foreach (string wl in File.ReadAllLines("WaterDelivery.txt"))
+                        {
+                            if (string.IsNullOrWhiteSpace(wl)) continue;
+                            string[] wp = wl.Split(',');
+                            if (wp.Length >= 10 && wp[1] == parts[0] && wp[9] == "Pending")
+                            {
+                                UII.ShoWarning("Request Exists", "You already have a pending water request.");
+                                Console.ReadKey();
+                                return;
+                            }
+                        }
                     }
-                    List<string> existing = File.Exists("Pending.txt")
-                        ? File.ReadAllLines("Pending.txt").Where(l => !string.IsNullOrWhiteSpace(l)).ToList()
+
+                    int members = 0;
+                    int.TryParse(parts[5], out members);
+                    int waterAmount = members * 20 * 7;
+
+                    string requestId = accountmanager.CreateId("WaterRequestCount.txt", "W");
+                    string scheduleId = accountmanager.CreateId("ScheduleCount.txt", "S");
+                    string deliveryDate = delivery.GetDeliveryDate(5);
+
+                    string row = string.Join(",",
+                        requestId, parts[0], parts[1], parts[2], parts[3],
+                        members.ToString(), waterAmount.ToString(),
+                        scheduleId, deliveryDate, "Pending", "-");
+
+                    List<string> existing = File.Exists("WaterDelivery.txt")
+                        ? File.ReadAllLines("WaterDelivery.txt").Where(l => !string.IsNullOrWhiteSpace(l)).ToList()
                         : new List<string>();
-                    existing.Add(requestLine);
-                    File.WriteAllLines("Pending.txt", existing);
+                    existing.Add(row);
+                    File.WriteAllLines("WaterDelivery.txt", existing);
+
                     Console.Clear();
-                    LoadUi.Mail("Request " + requestId + " submitted");
+                    LoadUi.Mail("Water Request " + requestId + " submitted\nDelivery Date: " + deliveryDate);
                     Console.ReadKey();
                     return;
                 }
 
+                UII.ShoWarning("No Household", "No household record found for your account.");
+                Console.ReadKey();
             }
             public static void editHouseholdRequest()
             {
