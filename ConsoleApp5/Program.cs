@@ -17,8 +17,8 @@ namespace ConsoleApp2
 
     class Info
     {
-        static public string currentuser;
-        static protected string credentials;
+        static protected string currentuser;
+        
 
     }
     //testing 
@@ -414,18 +414,9 @@ namespace ConsoleApp2
     {
         public static void viewrecord()
         {
-            if (!File.Exists("WaterDelivery.txt"))
-            {
-                Console.Clear();
-                Console.WriteLine("No water records yet.");
-                Console.ReadKey();
-                return;
-            }
-
-            var records = File.ReadAllLines("WaterDelivery.txt")
-                .Where(l => !string.IsNullOrWhiteSpace(l))
-                .Select(l => l.Split(','))
-                .Where(p => p.Length >= 11 && (p[9] == "Pending" || p[9] == "Delivered"))
+            WaterRequestStore.Load();
+            var records = WaterRequestStore.All
+                .Where(r => r.Status == "Pending" || r.Status == "Delivered")
                 .ToList();
 
             int uiWidth = 69;
@@ -438,10 +429,10 @@ namespace ConsoleApp2
             Console.WriteLine(pad + "===========================================================================");
             Console.WriteLine(pad + "  Req ID       House ID   User ID    Status      Delivery Date");
             bool any = false;
-            foreach (var p in records)
+            foreach (WaterRequest r in records)
             {
                 any = true;
-                Console.WriteLine(pad + "  " + p[0].PadRight(13) + p[1].PadRight(11) + p[2].PadRight(11) + p[9].PadRight(12) + p[8]);
+                Console.WriteLine(pad + "  " + r.Id.PadRight(13) + r.HouseId.PadRight(11) + r.UserId.PadRight(11) + r.Status.PadRight(12) + r.DeliveryDate);
             }
             if (!any) Console.WriteLine(pad + "  (no records)");
             Console.WriteLine(pad + "===========================================================================");
@@ -454,17 +445,43 @@ namespace ConsoleApp2
                 return;
             }
 
-            var req = records.FirstOrDefault(p => p[0].Equals(id, StringComparison.OrdinalIgnoreCase));
+            WaterRequest req = WaterRequestStore.Get(id);
             if (req == null)
             {
                 UII.ShoWarning("Not Found", "No request with ID " + id);
                 return;
             }
 
-            delivery.ShowDelivery(req);
+            ShowWaterRequest(req);
             Console.Write(pad + "Press any key to go back...");
             Console.ReadKey();
             Console.Clear();
+        }
+
+        public static void ShowWaterRequest(WaterRequest r)
+        {
+            int uiWidth = 69;
+            int leftPad = Math.Max(0, (Console.WindowWidth - uiWidth) / 2);
+            string pad = new string(' ', leftPad);
+
+            Console.Clear();
+            Console.WriteLine(pad + "===========================================================================");
+            Console.WriteLine(pad + "                  Water Request " + r.Id + "  (" + r.Status + ")");
+            Console.WriteLine(pad + "===========================================================================");
+            Console.WriteLine(pad + "House ID:        " + r.HouseId);
+            Console.WriteLine(pad + "User ID:         " + r.UserId);
+            Console.WriteLine(pad + "Current Owner:   " + r.Owner);
+            Console.WriteLine(pad + "Address:         " + r.Address);
+            Console.WriteLine(pad + "Member Count:    " + r.Members);
+            Console.WriteLine(pad + "Water Amount:    " + r.WaterAmount() + " L");
+            Console.WriteLine(pad + "Schedule ID:     " + r.ScheduleId);
+            Console.WriteLine(pad + "Delivery Date:   " + r.DeliveryDate);
+            Console.WriteLine(pad + "Delivery Status: " + r.Status);
+            Console.WriteLine(pad + "Delivery Info:   " + r.Info);
+            Console.WriteLine(pad + "Date Requested:  " + r.DateRequested);
+            Console.WriteLine(pad + "Date Delivered:  " + r.DateDelivered);
+            Console.WriteLine(pad + "Type:            " + r.Summary());
+            Console.WriteLine(pad + "===========================================================================");
         }
     }
     
@@ -1727,23 +1744,19 @@ namespace ConsoleApp2
 
                 int members = 0;
                 int.TryParse(parts[5], out members);
-                int waterAmount = members * 20 * 7;
 
                 string requestId = accountmanager.CreateId("WaterRequestCount.txt", "W");
                 string scheduleId = accountmanager.CreateId("ScheduleCount.txt", "S");
                 string deliveryDate = delivery.GetDeliveryDate(5);
 
-                string row = string.Join(",",
-                    requestId, parts[0], parts[1], parts[2], parts[3],
-                    members.ToString(), waterAmount.ToString(),
-                    scheduleId, deliveryDate, "Pending", "-",
-                    DateTime.Today.ToString("yyyy-MM-dd"), "-");
-
-                List<string> existing = File.Exists("WaterDelivery.txt")
-                    ? File.ReadAllLines("WaterDelivery.txt").Where(l => !string.IsNullOrWhiteSpace(l)).ToList()
-                    : new List<string>();
-                existing.Add(row);
-                File.WriteAllLines("WaterDelivery.txt", existing);
+                WaterRequestStore.Load();
+                HouseholdWaterRequest request = new HouseholdWaterRequest(requestId, parts[0], parts[1], members);
+                request.Owner = parts[2];
+                request.Address = parts[3];
+                request.ScheduleId = scheduleId;
+                request.DeliveryDate = deliveryDate;
+                WaterRequestStore.Add(request);
+                WaterRequestStore.Save();
 
                 Console.Clear();
                 LoadUi.Mail("Water Request " + requestId + " submitted\nDelivery Date: " + deliveryDate);
