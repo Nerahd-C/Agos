@@ -123,13 +123,19 @@ namespace ConsoleApp2
             int uiWidth = 69;
             int leftPad = Math.Max(0, (Console.WindowWidth - uiWidth) / 2);
             string pad = new string(' ', leftPad);
-            Console.WriteLine(pad + @" ______________________ ");
-            Console.WriteLine(pad + @"|\                    /|");
-            Console.WriteLine(pad + @"| \                  / |");
-            Console.WriteLine(pad + @"|  \                /  |");
-            Console.WriteLine(pad + @"|   \______________/   |");
-            Console.WriteLine(pad + @"|                      |");
-            Console.WriteLine(pad + @"|______________________|");
+            Console.WriteLine(pad + @" ______________________________________ ");
+            Console.WriteLine(pad + @"|\                                    /|");
+            Console.WriteLine(pad + @"| \                                  / |");
+            Console.WriteLine(pad + @"|  \                                /  |");
+            Console.WriteLine(pad + @"|   \                              /   |");
+            Console.WriteLine(pad + @"|    \                            /    |");
+            Console.WriteLine(pad + @"|     \                          /     |");
+            Console.WriteLine(pad + @"|      \________________________/      |");
+            Console.WriteLine(pad + @"|                                      |");
+            Console.WriteLine(pad + @"|                                      |");
+            Console.WriteLine(pad + @"|                                      |");
+            Console.WriteLine(pad + @"|                                      |");
+            Console.WriteLine(pad + @"|______________________________________|");
             Console.WriteLine(pad + $"          {message}");
 
         }
@@ -263,14 +269,6 @@ namespace ConsoleApp2
                         Console.Write('*');
                     }
                 }
-               /* if (usern == "" || pass == "")
-                {
-                    Console.Clear();
-                    Console.WriteLine("Username or Password cannot be empty.");
-                    Console.ReadKey();
-                    Console.Clear();
-                    again = false;
-                }*/
 
                 accountdata.load();
                 string userRole = "";
@@ -1047,6 +1045,7 @@ namespace ConsoleApp2
                 }
                 // To load the account data from fils 
                 accountdata.load();
+                
                 // just a checker to see if username exists in any of the files
                 bool found = false;
                 string[] updatedLines1 = lines1.Where(line => !line.StartsWith(usernameToRemove + ",")).ToArray();
@@ -1056,19 +1055,33 @@ namespace ConsoleApp2
                 {
                     found = true;
                     // Write the updated data back to the files
-                    File.WriteAllLines("Admin.txt", updatedLines1);
-                    File.WriteAllLines("Employee.txt", updatedLines2);
-                    File.WriteAllLines("Customer.txt", updatedLines3);
+                    Console.Write("Do you want to delete this account(Y/N)");
+                    string deci = Console.ReadLine().ToUpper();
+                    if (deci == "Y")
+                    {
+                        File.WriteAllLines("Admin.txt", updatedLines1);
+                        File.WriteAllLines("Employee.txt", updatedLines2);
+                        File.WriteAllLines("Customer.txt", updatedLines3);
+                    }
+                    else if(deci == "N")
+                    {
+                        Console.Clear();
+                        UII.ShoWarning("Account not removed", "Returning to menu");
+                        again = true;
+                        return;
+                    }
+
                 }
                 if (found)
                 {
-                    Console.WriteLine($"Account with username '{usernameToRemove}' has been removed.");
+                    Console.WriteLine(pad + $"Account with username '{usernameToRemove}' has been removed.");
                     again = true;
-                    Admin.admin();
+                    Console.ReadKey();
+                    return;
                 }
                 else
                 {
-                    UII.ShoWarning("No account found with username:  ", $"{usernameToRemove}");
+                    UII.ShoWarning(pad + "No account found with username:  ", $"{usernameToRemove}");
                     again = false;
                 }
             }
@@ -1147,6 +1160,8 @@ namespace ConsoleApp2
                 string roleChoice = Console.ReadLine();
                 string usern = "";
                 string datafile = "";
+                string countFile = "";
+                string letter = "";
                 if (roleChoice == "0")
                 {
                     Console.Clear();
@@ -1155,19 +1170,22 @@ namespace ConsoleApp2
                 }
                 if (roleChoice == "1")
                 {
-                    usern = CreateId("AdminCount.txt", "A");
+                    countFile = "AdminCount.txt";
+                    letter = "A";
                     datafile = "Admin.txt";
                     again = true;
                 }
                 else if (roleChoice == "2")
                 {
-                    usern = CreateId("EmployeeCount.txt", "E");
+                    countFile = "EmployeeCount.txt";
+                    letter = "E";
                     datafile = "Employee.txt";
                     again = true;
                 }
                 else if (roleChoice == "3")
                 {
-                    usern = CreateId("CustomerCount.txt", "C");
+                    countFile = "CustomerCount.txt";
+                    letter = "C";
                     datafile = "Customer.txt";
                     again = true;
                 }
@@ -1197,6 +1215,7 @@ namespace ConsoleApp2
                 }
                 else
                 {
+                    usern = CreateId(countFile, letter);
                     List<string> accountLines = File.Exists(datafile)
                         ? File.ReadAllLines(datafile)
                               .Where(l => !string.IsNullOrWhiteSpace(l)).ToList()
@@ -1204,6 +1223,7 @@ namespace ConsoleApp2
                     accountLines.Add(usern + "," + newpass);
                     File.WriteAllLines(datafile, accountLines);
                     Console.WriteLine("Account created successfully! Your username is: " + usern);
+                    Console.ReadKey();
                 }
 
 
