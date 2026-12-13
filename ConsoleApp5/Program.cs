@@ -27,29 +27,42 @@ namespace ConsoleApp2
     {
         public static void form()
         {
-            int uiWidth5 = banner[0].Length;                              // width of the logo
-            int leftPad4 = Math.Max(0, (Console.WindowWidth - uiWidth5) / 2);
-            string pad7 = new string(' ', leftPad4);
+            
             bool again = false;
             while (!again)
             {
-                Console.WriteLine(pad7 + new string('=', uiWidth5));
+
                 string[] banner =
 {
-    @"    _                   ____                         ",
-    @"   / \   __ _  ___  ___| __ )  __ _ _   _  __ _ _ __  ",
-    @"  / _ \ / _` |/ _ \/ __|  _ \ / _` | | | |/ _` | '_ \ ",
-    @" / ___ \ (_| | (_) \__ \ |_) | (_| | |_| | (_| | | | |",
-    @"/_/   \_\__, |\___/|___/____/ \__,_|\__, |\__,_|_| |_|",
-    @"        |___/                       |___/            "
+    @"   ###     ######    #######   ######  ########     ###    ##    ##    ###    ##    ## ",
+    @"  ## ##   ##    ##  ##     ## ##    ## ##     ##   ## ##    ##  ##    ## ##   ###   ## ",
+    @" ##   ##  ##        ##     ## ##       ##     ##  ##   ##    ####    ##   ##  ####  ## ",
+    @"##     ## ##   #### ##     ##  ######  ########  ##     ##    ##    ##     ## ## ## ## ",
+    @"######### ##    ##  ##     ##       ## ##     ## #########    ##    ######### ##  #### ",
+    @"##     ## ##    ##  ##     ## ##    ## ##     ## ##     ##    ##    ##     ## ##   ### ",
+    @"##     ##  ######    #######   ######  ########  ##     ##    ##    ##     ## ##    ## "
 };
-                
 
+                int uiWidth5 = banner[0].Length;                              // width of the logo
+                int leftPad4 = Math.Max(0, (Console.WindowWidth - uiWidth5) / 2);
+                string pad7 = new string(' ', leftPad4);
                 foreach (string line in banner) Console.WriteLine(pad7 + line);
+                int uiWidth = 30;
+                int leftPad = Math.Max(0, (Console.WindowWidth - uiWidth) / 2);
+                string pad2 = new string(' ', leftPad);
                 Console.WriteLine(pad7 + new string('=', uiWidth5));
-                Console.WriteLine(pad7 + "             [1]Login");
-                Console.WriteLine(pad7 + "             [2]Exit");
-                Console.Write(pad7 + "Enter Choice: ");
+                Console.WriteLine(pad2 + "╔══════════════════════════════╗");
+                Console.WriteLine(pad2 + "║                              ║");
+                Console.WriteLine(pad2 + "║          [1]  LOGIN          ║");
+                Console.WriteLine(pad2 + "║                              ║");
+                Console.WriteLine(pad2 + "╚══════════════════════════════╝");
+                Console.WriteLine();
+                Console.WriteLine(pad2 + "╔══════════════════════════════╗");
+                Console.WriteLine(pad2 + "║                              ║");
+                Console.WriteLine(pad2 + "║          [2]  EXIT           ║");
+                Console.WriteLine(pad2 + "║                              ║");
+                Console.WriteLine(pad2 + "╚══════════════════════════════╝");
+                Console.Write(pad2 + "Enter Choice: ");
                 string insert = Console.ReadLine();
                 switch (insert)
                 {
@@ -212,15 +225,29 @@ namespace ConsoleApp2
             bool again = false;
             while (!again)
             {
-                Console.WriteLine("======================================================");
-                Console.WriteLine("    _                   ____                         \r\n   / \\   __ _  ___  ___| __ )  __ _ _   _  __ _ _ __  \r\n  / _ \\ / _` |/ _ \\/ __|  _ \\ / _` | | | |/ _` | '_ \\ \r\n / ___ \\ (_| | (_) \\__ \\ |_) | (_| | |_| | (_| | | | |\r\n/_/   \\_\\__, |\\___/|___/____/ \\__,_|\\__, |\\__,_|_| |_|\r\n        |___/                       |___/");
+                string[] banner =
+{
+    @"   ###     ######    #######   ######  ########     ###    ##    ##    ###    ##    ## ",
+    @"  ## ##   ##    ##  ##     ## ##    ## ##     ##   ## ##    ##  ##    ## ##   ###   ## ",
+    @" ##   ##  ##        ##     ## ##       ##     ##  ##   ##    ####    ##   ##  ####  ## ",
+    @"##     ## ##   #### ##     ##  ######  ########  ##     ##    ##    ##     ## ## ## ## ",
+    @"######### ##    ##  ##     ##       ## ##     ## #########    ##    ######### ##  #### ",
+    @"##     ## ##    ##  ##     ## ##    ## ##     ## ##     ##    ##    ##     ## ##   ### ",
+    @"##     ##  ######    #######   ######  ########  ##     ##    ##    ##     ## ##    ## "
+};
 
+                int uiWidth5 = banner[0].Length;                              // width of the logo
+                int leftPad4 = Math.Max(0, (Console.WindowWidth - uiWidth5) / 2);
+                string pad7 = new string(' ', leftPad4);
+                foreach (string line in banner) Console.WriteLine(pad7 + line);
+                int uiWidth = 30;
+                int leftPad = Math.Max(0, (Console.WindowWidth - uiWidth) / 2);
+                string pad2 = new string(' ', leftPad);
+                Console.WriteLine(pad7 + new string('=', uiWidth5));
 
-                Console.WriteLine("======================================================");
-
-                Console.Write("\nEnter Username: ");
+                Console.Write(pad2 + "Enter Username: ");
                 string usern = Console.ReadLine();
-                Console.Write("Enter Password: ");
+                Console.Write(pad2 + "Enter Password: ");
                 string pass = "";
                 ConsoleKeyInfo key;
                 while ((key = Console.ReadKey(true)).Key != ConsoleKey.Enter)
