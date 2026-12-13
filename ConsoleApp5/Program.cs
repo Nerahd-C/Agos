@@ -31,7 +31,7 @@ namespace ConsoleApp2
             bool again = false;
             while (!again)
             {
-
+                Console.ForegroundColor = ConsoleColor.Yellow;
                 string[] banner =
 {
     @"   ###     ######    #######   ######  ########     ###    ##    ##    ###    ##    ## ",
@@ -42,7 +42,7 @@ namespace ConsoleApp2
     @"##     ## ##    ##  ##     ## ##    ## ##     ## ##     ##    ##    ##     ## ##   ### ",
     @"##     ##  ######    #######   ######  ########  ##     ##    ##    ##     ## ##    ## "
 };
-
+                Console.ResetColor();
                 int uiWidth5 = banner[0].Length;                              // width of the logo
                 int leftPad4 = Math.Max(0, (Console.WindowWidth - uiWidth5) / 2);
                 string pad7 = new string(' ', leftPad4);
@@ -263,14 +263,14 @@ namespace ConsoleApp2
                         Console.Write('*');
                     }
                 }
-                if (usern == "" || pass == "")
+               /* if (usern == "" || pass == "")
                 {
                     Console.Clear();
                     Console.WriteLine("Username or Password cannot be empty.");
                     Console.ReadKey();
                     Console.Clear();
                     again = false;
-                }
+                }*/
 
                 accountdata.load();
                 string userRole = "";
@@ -344,7 +344,7 @@ namespace ConsoleApp2
                 else
                 {
                     Console.Clear();
-                    Console.WriteLine("Invalid username or password.");
+                    UII.ShoWarning("Invalid", "username or password.");
                     Console.ReadKey();
                     again = false;
                     Console.Clear();
@@ -517,7 +517,7 @@ namespace ConsoleApp2
             Console.WriteLine(pad + "Delivery Info:   " + r.Info);
             Console.WriteLine(pad + "Date Requested:  " + r.DateRequested);
             Console.WriteLine(pad + "Date Delivered:  " + r.DateDelivered);
-            Console.WriteLine(pad + "Type:            " + r.Summary());
+            Console.WriteLine(pad + "Type:            " + "Water Request"); 
             Console.WriteLine(pad + "===========================================================================");
         }
     }
@@ -671,17 +671,21 @@ namespace ConsoleApp2
                 Console.WriteLine(pad + "║                                                ║");
                 Console.WriteLine(pad + "║                                                ║");
                 Console.WriteLine(pad + "╚════════════════════════════════════════════════╝");
-                Console.Write(pad + "User ID: ");
+                Console.Write(pad + "User ID or press 0 to exit: ");
                 userID = Console.ReadLine();
-
-                if (string.IsNullOrEmpty(userID) || userID[0] != 'C' || !int.TryParse(userID.Substring(1), out int idNum))
+                if (userID == "0")
                 {
-                    Console.WriteLine("Invalid User ID only customer accounts can register ");
-                    Console.ReadKey();
                     Console.Clear();
                     return;
                 }
-
+                if (string.IsNullOrEmpty(userID) || userID[0] != 'C' || !int.TryParse(userID.Substring(1), out int idNum) || userID[1] == '0')
+                {
+                    Console.Clear();
+                    UII.ShoWarning("Invalid", "User ID only customer accounts can register");
+                    Console.ReadKey();
+                    Console.Clear();
+                    continue;
+                }
                 bool userExists = false;
                 foreach (string line in File.ReadAllLines("Customer.txt"))
                 {
@@ -838,7 +842,7 @@ namespace ConsoleApp2
                     {
                         string[] part2 = lines.Split(',');
                         if ( part2[9] == "Delivered")
-                       {
+                        {
                             foreach(string op in File.ReadAllLines("HouseholdInfo.txt"))
                             {
                                 string[] part3 = op.Split(',');
@@ -1272,6 +1276,7 @@ namespace ConsoleApp2
                 }
                 else if (choice == "0")
                 {
+                    Console.Clear();
                     again = true;
                     Info.currentuser = " ";
                     loadingscreen.logout();
@@ -1308,6 +1313,12 @@ namespace ConsoleApp2
             Console.WriteLine(pad + "===========================================================================");
             Console.WriteLine(pad + "  Request ID   House ID   User ID");
             bool any = false;
+            for (int i = 0; i < requests.Count; i++)
+            {
+                var p = requests[i];
+                any = true;
+                Console.WriteLine(pad[i] + "  " + p[0].PadRight(13) + p[1].PadRight(11) + p[2]);
+            }
             foreach (var p in requests)
             {
                 any = true;
@@ -1367,6 +1378,15 @@ namespace ConsoleApp2
 
             if (choice == "A" || choice == "D")
             {
+                if (choice == "D")
+                {
+                    Console.Write(pad + "Reason for decline: ");
+                    string reason = Console.ReadLine();
+                    if (string.IsNullOrWhiteSpace(reason)) reason = "-";
+                    Array.Resize(ref req, 15);
+                    req[14] = reason.Replace(",", ";");
+                }
+
                 req[13] = (choice == "A") ? "Approved" : "Denied";
                 UpdateRequest(req);
 
@@ -1453,6 +1473,8 @@ namespace ConsoleApp2
             Row("Container ID:", r[7], "|" + r[12]);
             Console.WriteLine(pad + "===========================================================================");
             Console.WriteLine(pad + "House ID: " + r[1] + "    User ID: " + r[2]);
+            if (r.Length > 14 && r[13] == "Denied")
+                Console.WriteLine(pad + "Decline Reason: " + r[14]);
         }
         public static void waterrequest(string[] r) 
         {
