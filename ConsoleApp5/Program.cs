@@ -1313,13 +1313,8 @@ namespace ConsoleApp2
             Console.WriteLine(pad + "===========================================================================");
             Console.WriteLine(pad + "  Request ID   House ID   User ID");
             bool any = false;
-            for (int i = 0; i < requests.Count; i++)
-            {
-                var p = requests[i];
-                any = true;
-                Console.WriteLine(pad[i] + "  " + p[0].PadRight(13) + p[1].PadRight(11) + p[2]);
-            }
-            foreach (var p in requests)
+            
+           foreach (var p in requests)
             {
                 any = true;
                 Console.WriteLine(pad + "  " + p[0].PadRight(13) + p[1].PadRight(11) + p[2]);
@@ -1466,11 +1461,11 @@ namespace ConsoleApp2
             Console.WriteLine(pad + "===========================================================================");
             Console.WriteLine(pad + new string(' ', 15) + "BEFORE".PadRight(30) + "AFTER");
             Console.WriteLine(pad + "===========================================================================");
-            Row("Owner:", r[3], "|" + r[8]);
-            Row("Address:", r[4], "|" + r[9]);
-            Row("Status:", r[5], "|" + r[10]);
-            Row("Member Count:", r[6], "|" + r[11]);
-            Row("Container ID:", r[7], "|" + r[12]);
+            Row("[1]Owner:", r[3], "|" + r[8]);
+            Row("[2]Address:", r[4], "|" + r[9]);
+            Row("[3]Status:", r[5], "|" + r[10]);
+            Row("[4]Member Count:", r[6], "|" + r[11]);
+            Row("[5]Container ID:", r[7], "|" + r[12]);
             Console.WriteLine(pad + "===========================================================================");
             Console.WriteLine(pad + "House ID: " + r[1] + "    User ID: " + r[2]);
             if (r.Length > 14 && r[13] == "Denied")
