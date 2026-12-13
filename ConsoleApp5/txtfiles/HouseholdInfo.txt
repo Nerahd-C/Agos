@@ -1,0 +1,4 @@
+﻿H0002,333,A2,Nier,Not Claimed,3,L0001
+H0006,C0003,92,Hopes Avenue,Claimed,2,L0003
+H0007,C0004,Mitaa,Tverskaya,Claimed,3,L0004
+H0008,C0002,Rapi,Outpost,Not Claimed,4,L0005

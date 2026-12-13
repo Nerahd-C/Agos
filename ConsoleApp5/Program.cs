@@ -1255,11 +1255,15 @@ namespace ConsoleApp2
                     Console.Clear();
                     houseid.searchHouseID();
                 }
-
                 else if (choice == "3")
                 {
                     Console.Clear();
                     pendrequest.viewPendingRequests();
+                }
+                else if (choice == "4")
+                {
+                    Console.Clear();
+                    viewreco.viewrecord();
                 }
                 else if (choice == "5")
                 {

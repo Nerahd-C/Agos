@@ -1,0 +1,2 @@
+﻿R0008,H0007,C0004,Mita,Tverskaya Street. 23. bldg 4,Not Claimed,3,L0004,Mitaaaa,Tverskaya,Not Claimed,3,L0004,Approved
+R0010,H0007,C0004,Mitaaaa,Tverskaya,Claimed,3,L0004,Mitaa,Tverskaya,Claimed,3,L0004,Approved

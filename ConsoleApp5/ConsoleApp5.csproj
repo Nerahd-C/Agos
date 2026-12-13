@@ -51,5 +51,25 @@
   <ItemGroup>
     <None Include="App.config" />
   </ItemGroup>
+  <ItemGroup>
+    <Content Include="TextFile1.txt" />
+    <Content Include="txtfiles\ContainerID.txt" />
+    <Content Include="txtfiles\Customer.txt" />
+    <Content Include="txtfiles\CustomerCount.txt" />
+    <Content Include="txtfiles\Denied.txt" />
+    <Content Include="txtfiles\Employee.txt" />
+    <Content Include="txtfiles\EmployeeCount.txt" />
+    <Content Include="txtfiles\HouseholdInfo.txt" />
+    <Content Include="txtfiles\HouseID.txt" />
+    <Content Include="txtfiles\HouseIDcount.txt" />
+    <Content Include="txtfiles\Pending.txt" />
+    <Content Include="txtfiles\RequestCount.txt" />
+    <Content Include="txtfiles\ScheduleCount.txt" />
+    <Content Include="txtfiles\Admin.txt" />
+    <Content Include="txtfiles\AdminCount.txt" />
+    <Content Include="txtfiles\TextFile1.txt" />
+    <Content Include="txtfiles\WaterRequestCount.txt" />
+    <Content Include="txtfiles\WaterDelivery.txt" />
+  </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
 </Project>
